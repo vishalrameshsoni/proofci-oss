@@ -10,7 +10,7 @@ const manifest=JSON.parse(readFileSync('test/fixtures/vitest/manifest.json','utf
 const dir=mkdtempSync(join(tmpdir(),'proofci-live-'));
 function run(label,files){
   const output=join(dir,label+'.json');
-  const proc=spawnSync(process.execPath,[resolve('node_modules/vitest/vitest.mjs'),'run','--config','test/fixtures/vitest/config.mjs','--reporter=json','--outputFile',output,...files],{encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});
+  const proc=spawnSync(process.execPath,[resolve('test/fixtures/vitest/node_modules/vitest/vitest.mjs'),'run','--config','test/fixtures/vitest/config.mjs','--reporter=json','--outputFile',output,...files],{encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024});
   if(proc.error||proc.signal||proc.status===null)throw Error('Vitest failed to terminate normally');
   let raw;try{raw=JSON.parse(readFileSync(output,'utf8'));}catch{throw Error('No valid '+label+' report: '+proc.stderr+' '+proc.stdout);}
   const normalized=normalizeVitest(raw,{root,revision,exitCode:proc.status});

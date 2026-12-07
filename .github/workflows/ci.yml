@@ -59,10 +59,10 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Install exact Vitest version for integration tests only
-        run: npm install --no-save --package-lock=false --ignore-scripts vitest@${{ matrix.vitest }}
+        run: npm install --prefix test/fixtures/vitest --ignore-scripts --no-audit --no-fund --save-exact vitest@${{ matrix.vitest }}
       - run: npm run test:vitest-live
       - name: Collect fresh Vitest evidence
-        run: node node_modules/vitest/vitest.mjs run --config test/fixtures/vitest/config.mjs --reporter=json --outputFile "${{ runner.temp }}/proofci-vitest.json" cart.case.mjs tax.case.mjs
+        run: node test/fixtures/vitest/node_modules/vitest/vitest.mjs run --config test/fixtures/vitest/config.mjs --reporter=json --outputFile "${{ runner.temp }}/proofci-vitest.json" cart.case.mjs tax.case.mjs
       - name: Test composite action against real Vitest report
         uses: ./
         with:
