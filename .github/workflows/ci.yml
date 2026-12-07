@@ -24,3 +24,63 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run demo
+      - run: npm run pack:check
+      - name: Composite action accepts complete synthetic report
+        uses: ./
+        with:
+          manifest: examples/manifest.json
+          report: examples/passing.json
+          revision: '1111111111111111111111111111111111111111'
+      - name: Composite action rejects incomplete synthetic report
+        id: negative
+        continue-on-error: true
+        uses: ./
+        with:
+          manifest: examples/manifest.json
+          report: examples/incomplete.json
+          revision: '1111111111111111111111111111111111111111'
+      - name: Require negative control rejection
+        if: steps.negative.outcome != 'failure'
+        shell: bash
+        run: exit 1
+  vitest-live:
+    strategy:
+      fail-fast: false
+      matrix:
+        vitest: ['4.1.12', '5.1.2']
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install exact Vitest version for integration tests only
+        env:
+          VITEST_VERSION: ${{ matrix.vitest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # npm 10 Arborist crashes resolving the optional browser peer graph
+          # for 4.1.12 (npm/cli#9787, Apache KNOX-3518).
+          # This isolated fixture exercises only the Node runner; it does not
+          # install optional browser, DOM, or coverage peers.
+          flags=()
+          if [[ "$VITEST_VERSION" == 4.1.12 ]]; then flags+=(--legacy-peer-deps); fi
+          npm install --prefix test/fixtures/vitest --ignore-scripts --no-audit --no-fund --save-exact "${flags[@]}" "vitest@$VITEST_VERSION"
+          node --input-type=commonjs -e 'const {createRequire}=require("node:module"); const r=createRequire(require("node:path").resolve("test/fixtures/vitest/package.json")); if(r("vitest/package.json").version!==process.env.VITEST_VERSION) process.exit(1); console.log("Vitest:",r("vitest/package.json").version,"Vite:",r("vite/package.json").version); r.resolve("vite");'
+      - run: npm run test:vitest-live
+      - name: Collect fresh Vitest evidence
+        run: node test/fixtures/vitest/node_modules/vitest/vitest.mjs run --config test/fixtures/vitest/config.mjs --reporter=json --outputFile "${{ runner.temp }}/proofci-vitest.json" cart.case.mjs tax.case.mjs
+      - name: Test composite action against real Vitest report
+        uses: ./
+        with:
+          format: vitest
+          root: ${{ github.workspace }}
+          manifest: test/fixtures/vitest/manifest.json
+          report: ${{ runner.temp }}/proofci-vitest.json
+          revision: ${{ github.sha }}
+          runner-exit-code: '0'

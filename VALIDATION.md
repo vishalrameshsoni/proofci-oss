@@ -12,6 +12,16 @@ The staging logs are private; these historical results are not a substitute for 
 
 ## Release repository verification
 
-Fresh CI qualification is pending. The repository's own Actions history will provide reproducible evidence for the new commit.
+Initial public-preview qualification: [run 47751137034](https://github.com/vishalrameshsoni/proofci-oss/actions/runs/47751137034), 44 tests in each of six OS/Node jobs, 264 executions, zero failures or skips.
 
 No independent security audit, external user adoption, production readiness, or authenticity attestation is claimed. The example reports are synthetic. See SECURITY.md and README.md for trust boundaries and limitations.
+
+## v0.2 candidate
+
+The existing public preview passed all six hosted environments (44 tests per job, 264 executions) on December 7, 2026. The adapter candidate passed subsequent push and pull-request CI; see below. The new matrix includes synthetic Vitest adapter regressions, package installation, composite action controls, and real Vitest 4.1.12 and 5.1.2 runs. The integration-only direct dependencies are version-pinned; their transitives are resolved by npm at test time, not a frozen lockfile. No claim of independently audited security or external adoption is made.
+
+### Vitest compatibility qualification
+
+On December 7, 2026, source `29961738e06a86a82c42887a5aa9cf5f5046349f` passed [push run 47753351642](https://github.com/vishalrameshsoni/proofci-oss/actions/runs/47753351642) and [PR run 47753358801](https://github.com/vishalrameshsoni/proofci-oss/actions/runs/47753358801). The eight PR jobs completed successfully: six OS/Node jobs each executed 70 tests, zero failures and zero skips, including package tarball installation and composite action positive/negative controls; two Linux/Node 22 integration jobs exercised Vitest 4.1.12 and 5.1.2 using Vite 8.4.1. Both real-runner jobs proved rejection of omitted tests even with zero runner exit, failure and skip/todo handling. No GitHub warning annotations were observed in the eight PR job logs. Earlier runs failed before Vitest 4 execution due to an npm peer-resolution crash (see npm/cli#9787 and Apache KNOX-3518). The workaround applies only to the isolated Vitest 4 Node-runner fixture; exact Vitest version and Vite availability are checked. Optional browser/coverage peer compatibility is not claimed.
+
+The following release-metadata revision renames the publishable package to proofci-oss and removes registry-name probes from CI. It preserves the adapter, tests and action source. A fresh qualification is required before publication. No registry ownership, external adoption or independent audit is claimed.

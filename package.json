@@ -1,18 +1,45 @@
 {
-  "name": "proofci-local",
-  "version": "0.1.0",
-  "private": true,
+  "name": "proofci-oss",
+  "version": "0.2.0",
   "description": "Strict test-manifest validation for CI reports",
   "type": "module",
   "bin": {
     "proofci": "src/cli.mjs"
   },
   "scripts": {
-    "test": "node --test test/verify.test.mjs test/node-runner.test.mjs",
-    "demo": "node src/cli.mjs verify --manifest examples/manifest.json --report examples/passing.json --revision 1111111111111111111111111111111111111111"
+    "test": "node --test test/verify.test.mjs test/node-runner.test.mjs test/vitest.test.mjs",
+    "demo": "node src/cli.mjs verify --manifest examples/manifest.json --report examples/passing.json --revision 1111111111111111111111111111111111111111",
+    "test:vitest-live": "node test/vitest-live.mjs",
+    "pack:check": "node test/package-smoke.mjs"
   },
   "engines": {
     "node": ">=22"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vishalrameshsoni/proofci-oss.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "homepage": "https://github.com/vishalrameshsoni/proofci-oss#readme",
+  "bugs": {
+    "url": "https://github.com/vishalrameshsoni/proofci-oss/issues"
+  },
+  "keywords": [
+    "testing",
+    "ci",
+    "test-manifest",
+    "vitest",
+    "github-actions"
+  ]
 }

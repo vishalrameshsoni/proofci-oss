@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "tests": [
+    {
+      "id": "[\"test/fixtures/vitest/cart.case.mjs\",\"cart\",\"adds two items\"]",
+      "maxDurationMs": 5000
+    },
+    {
+      "id": "[\"test/fixtures/vitest/cart.case.mjs\",\"cart\",\"empty cart\"]",
+      "maxDurationMs": 5000
+    },
+    {
+      "id": "[\"test/fixtures/vitest/tax.case.mjs\",\"calculates tax\"]",
+      "maxDurationMs": 5000
+    }
+  ]
+}
