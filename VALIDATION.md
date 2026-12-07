@@ -29,3 +29,5 @@ The following release-metadata revision renames the publishable package to proof
 ## JUnit v0.3 candidate
 
 Adds a distinct pinned dependency, format gate, parser regressions, real Node and Vitest JUnit reporter integration and action support. All candidate changes require fresh qualification. The parser's source/API and lockfile integrity were reviewed against public metadata and source; the installed package's integrity is enforced by npm ci. Independent security review and registry publication remain outstanding.
+
+The first JUnit run's real Vitest XML jobs and unit tests passed, but the consumer package smoke failed because npm ci cached a tarball without the registry metadata needed by the old offline npm install. The revised test resolves only consumer lock metadata online, compares the parser URL/version/integrity to the reviewed lock, then uses npm ci offline and exercises both installed JSON and JUnit CLIs. Fresh qualification is required.

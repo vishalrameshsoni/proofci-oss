@@ -112,7 +112,7 @@ The root composite action supports normalized JSON and Vitest JSON. Use Node 22.
 
 ## Package preview
 
-The package is still marked private to prevent accidental npm publication. \`npm run pack:check\` builds the tarball, checks its contents, installs it in a temporary directory and verifies the installed CLI without network access. The npm package name and registry ownership must be confirmed before publication. No npm registry release is claimed.
+The package is still marked private to prevent accidental npm publication. \`npm run pack:check\` builds the tarball, checks its contents, resolves consumer lock metadata, checks the parser's exact version/URL/integrity against the repository lock, installs from that lock offline in a temporary directory, and verifies the installed CLI. The npm package name and registry ownership must be confirmed before publication. No npm registry release is claimed.
 
 ## JUnit XML support (v0.3 candidate)
 
