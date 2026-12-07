@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — candidate (unreleased)
+## 0.2.0 — release candidate (registry publication pending)
 
 - Strict Vitest JSON adapter with structured identities, status/count reconciliation and actual runner exit code.
 - Real Vitest 4 and 5 integration fixtures.

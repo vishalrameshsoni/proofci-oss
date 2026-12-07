@@ -84,7 +84,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Proposed 
 Path checks are defensive input checks, not a sandbox or a complete defense against concurrent filesystem mutation. The subprocess timeout does not guarantee termination of all descendant processes. Use an isolated job and trusted test files.
 
 
-## Vitest JSON reports (v0.2 candidate)
+## Vitest JSON reports (v0.2)
 
 For a single Vitest project, use the native JSON reporter and a separately reviewed manifest. Test identity is a JSON array of the root-relative file path, nested suite names and test title, with the implicit file suite removed. Duplicate names in the same hierarchy are unsupported; reports that repeat a file (for example multiple projects) are rejected. Use separate reviewed manifests and report files for each project. Durations are milliseconds. The report's exact input bytes are hashed, not a reserialized representation.
 
@@ -104,7 +104,7 @@ node src/cli.mjs verify-vitest --manifest reviewed-manifest.json --report "$repo
 
 If the runner crashes, is interrupted or does not produce a report, the job must fail. In a CI shell using errexit, capture the exit code explicitly with a conditional command. Do not use a cached report or regenerate the approved manifest from the same run.
 
-The candidate CI exercises real Vitest 4.1.12 and 5.1.2 fixtures, including intentionally omitted, failed and skipped tests. Compatibility with other versions, multi-project reports, sharding, and retries is not asserted.
+CI exercises real Vitest 4.1.12 and 5.1.2 fixtures, including intentionally omitted, failed and skipped tests. The preceding adapter candidate passed both integration jobs; see VALIDATION.md for exact evidence. Compatibility with other versions, multi-project reports, sharding, and retries is not asserted.
 
 ## GitHub Actions integration
 

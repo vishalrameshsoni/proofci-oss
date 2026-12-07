@@ -1,7 +1,6 @@
 {
-  "name": "proofci-local",
+  "name": "proofci-oss",
   "version": "0.2.0",
-  "private": true,
   "description": "Strict test-manifest validation for CI reports",
   "type": "module",
   "bin": {
@@ -27,5 +26,20 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vishalrameshsoni/proofci-oss.git"
-  }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "homepage": "https://github.com/vishalrameshsoni/proofci-oss#readme",
+  "bugs": {
+    "url": "https://github.com/vishalrameshsoni/proofci-oss/issues"
+  },
+  "keywords": [
+    "testing",
+    "ci",
+    "test-manifest",
+    "vitest",
+    "github-actions"
+  ]
 }
