@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — JUnit candidate (unreleased)
+
+- Strict flat-suite JUnit XML verification, exact class/name identities and seconds-to-milliseconds conversion.
+- Pinned XML parser and input/nesting limits; reject DTDs, inconsistent counts and ambiguous identities.
+- Synthetic parser controls, real Node/Vitest JUnit integration tests and composite action support. Qualification pending.
+
 ## 0.2.0 — release candidate (registry publication pending)
 
 - Strict Vitest JSON adapter with structured identities, status/count reconciliation and actual runner exit code.

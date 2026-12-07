@@ -11,7 +11,7 @@ inputs:
     description: Expected full Git object ID from a trusted checkout
     required: true
   format:
-    description: normalized or vitest
+    description: normalized, vitest or junit
     required: false
     default: normalized
   root:
@@ -19,12 +19,19 @@ inputs:
     required: false
     default: ''
   runner-exit-code:
-    description: Actual Vitest runner exit code (required for vitest)
+    description: Actual runner exit code (required for vitest or junit)
     required: false
     default: ''
 runs:
   using: composite
   steps:
+    - name: Install pinned JUnit parser
+      if: inputs.format == 'junit'
+      shell: bash
+      run: |
+        set -eu
+        cd "$GITHUB_ACTION_PATH"
+        npm ci --ignore-scripts --no-audit --no-fund
     - name: Verify test evidence
       shell: bash
       env:
@@ -42,6 +49,9 @@ runs:
             ;;
           vitest)
             node "$GITHUB_ACTION_PATH/src/cli.mjs" verify-vitest --manifest "$PROOFCI_MANIFEST" --report "$PROOFCI_REPORT" --revision "$PROOFCI_REVISION" --root "$PROOFCI_ROOT" --exit-code "$PROOFCI_EXIT"
+            ;;
+          junit)
+            node "$GITHUB_ACTION_PATH/src/cli.mjs" verify-junit --manifest "$PROOFCI_MANIFEST" --report "$PROOFCI_REPORT" --revision "$PROOFCI_REVISION" --exit-code "$PROOFCI_EXIT"
             ;;
           *) echo "Unsupported ProofCI format" >&2; exit 2 ;;
         esac

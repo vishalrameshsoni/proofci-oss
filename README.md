@@ -8,7 +8,7 @@ This is an early, dependency-free Node.js prototype. The generic validator accep
 
 ## Requirements and quick start
 
-Node.js 22 or later (local validation performed on Node.js 22.16.0). From the project directory:
+Node.js 22.12 or later (local validation performed on Node.js 22.16.0). From the project directory:
 
 ```sh
 npm test
@@ -108,10 +108,16 @@ CI exercises real Vitest 4.1.12 and 5.1.2 fixtures, including intentionally omit
 
 ## GitHub Actions integration
 
-The root composite action supports normalized JSON and Vitest JSON. Use Node 22 or later and pin the action to a reviewed full commit SHA, not a mutable branch. Collect the report first, then use the action with paths, expected checkout revision and (for Vitest) the root and the actual process exit code. A successful runner step establishes zero exit status; a failed runner step must not be treated as successful. See the repository's CI workflow for a working example. Never let an untrusted PR modify both the reviewed manifest and its enforcement without review.
+The root composite action supports normalized JSON and Vitest JSON. Use Node 22.12 or later and pin the action to a reviewed full commit SHA, not a mutable branch. Collect the report first, then use the action with paths, expected checkout revision and (for Vitest) the root and the actual process exit code. A successful runner step establishes zero exit status; a failed runner step must not be treated as successful. See the repository's CI workflow for a working example. Never let an untrusted PR modify both the reviewed manifest and its enforcement without review.
 
 ## Package preview
 
 The package is still marked private to prevent accidental npm publication. \`npm run pack:check\` builds the tarball, checks its contents, installs it in a temporary directory and verifies the installed CLI without network access. The npm package name and registry ownership must be confirmed before publication. No npm registry release is claimed.
 
-JUnit XML support is a separate planned adapter; it is not implemented in this candidate.
+## JUnit XML support (v0.3 candidate)
+
+The adapter accepts a conservative XML 1.0 UTF-8 dialect: a single testsuite or testsuites containing flat suites or direct testcases. Test identities are exact JSON arrays of classname and name. Nested suites, namespaced documents, custom status attributes, ambiguous duplicates, nonzero disabled totals and unsupported elements are rejected; configure other reporters to emit the supported dialect. Failure/error map to failed; skipped and explicit todo remain nonpassing. When counts are declared they must reconcile with the contained testcase outcomes. Times in seconds are converted to milliseconds. Missing required duration is a policy failure.
+
+Run `npm ci --ignore-scripts` first (Node 22.12 or later). Use `node src/cli.mjs verify-junit --manifest reviewed-manifest.json --report report.xml --revision "$revision" --exit-code "$status"`. Supply the real runner exit status and a fresh report. The composite action accepts format junit and runner-exit-code; it installs its exact locked parser with lifecycle scripts disabled.
+
+The XML parser is @rgrove/parse-xml 5.0.0 (ISC). Before parsing, a quote-aware resource preflight bounds input to 8 MiB, depth to 32, markup and test counts; DTDs and non-XML-declaration processing instructions are rejected. The parser itself checks XML well-formedness. No custom or external entities are enabled. The strict dialect deliberately rejects unfamiliar constructs rather than assuming success. The candidate includes real Vitest JUnit and Node built-in JUnit reporter tests; compatibility must be established by the new CI run. No claim is made for other producers, nested suites, retries, or sharding.
