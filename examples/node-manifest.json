@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "tests": [
+    { "id": "[\"examples/cart.test.mjs\",\"empty cart totals zero\"]", "maxDurationMs": 5000 },
+    { "id": "[\"examples/cart.test.mjs\",\"two items sum correctly\"]", "maxDurationMs": 5000 }
+  ]
+}

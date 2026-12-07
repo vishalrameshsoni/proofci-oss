@@ -1,0 +1,7 @@
+node_modules/
+coverage/
+fresh-report.json
+.proofci-test-*/
+*.log
+.env
+.env.*

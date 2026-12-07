@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { verify, sha256 } from '../src/verify.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+const revision = '1'.repeat(40);
+const base = () => ({ m: { version: 1, tests: [{ id: 'a', maxDurationMs: 10 }, { id: 'b' }] }, r: { version: 1, revision, exitCode: 0, tests: [{ id: 'a', status: 'passed', durationMs: 9 }, { id: 'b', status: 'passed' }] } });
+function check(name, modify, expected) { test(name, () => { const { m,r } = base(); modify(m,r); assert.deepEqual(verify(m,r,revision).issues.map(x=>x.code), expected); }); }
+function invalid(name, modify) { test(name, () => { const {m,r}=base(); modify(m,r); assert.throws(()=>verify(m,r,revision)); }); }
+check('complete suite passes', ()=>{}, []);
+check('duration exactly at limit passes', (m,r)=>r.tests[0].durationMs=10, []);
+check('order independent', (m,r)=>r.tests.reverse(), []);
+check('missing test fails with green runner', (m,r)=>r.tests.pop(), ['MISSING_TEST']);
+check('zero test results fail', (m,r)=>r.tests=[], ['EMPTY_REPORT','MISSING_TEST','MISSING_TEST']);
+check('duplicate results fail', (m,r)=>r.tests.push({...r.tests[0]}), ['DUPLICATE_RESULT']);
+check('same count but wrong test fails', (m,r)=>r.tests[1].id='c', ['UNEXPECTED_TEST','MISSING_TEST']);
+check('unexpected extra test fails', (m,r)=>r.tests.push({id:'c',status:'passed'}), ['UNEXPECTED_TEST']);
+for(const status of ['skipped','failed','todo','cancelled']) check(`${status} test fails`, (m,r)=>r.tests[1].status=status, ['TEST_NOT_PASSED']);
+check('excess duration fails', (m,r)=>r.tests[0].durationMs=10.001, ['DURATION_EXCEEDED']);
+check('missing required duration fails', (m,r)=>delete r.tests[0].durationMs, ['MISSING_DURATION']);
+check('wrong revision fails', (m,r)=>r.revision='2'.repeat(40), ['REVISION_MISMATCH']);
+check('nonzero runner exit fails', (m,r)=>r.exitCode=1, ['RUNNER_FAILED']);
+invalid('empty manifest rejected', m=>m.tests=[]);
+invalid('duplicate manifest IDs rejected', m=>m.tests.push({...m.tests[0]}));
+invalid('malformed manifest version rejected', m=>m.version=2);
+invalid('unknown test status rejected', (m,r)=>r.tests[0].status='ok');
+invalid('negative duration rejected', (m,r)=>r.tests[0].durationMs=-1);
+invalid('nonfinite duration rejected', (m,r)=>r.tests[0].durationMs=Infinity);
+invalid('duration string rejected', (m,r)=>r.tests[0].durationMs='9');
+invalid('zero limit rejected', m=>m.tests[0].maxDurationMs=0);
+invalid('short revision rejected', (m,r)=>r.revision='abc');
+invalid('missing exit code rejected', (m,r)=>delete r.exitCode);
+invalid('fractional exit code rejected', (m,r)=>r.exitCode=1.2);
+invalid('control characters in IDs rejected', m=>m.tests[0].id='a\n');
+invalid('null test entry rejected', (m,r)=>r.tests[0]=null);
+test('SHA-256 uses exact bytes', ()=>assert.equal(sha256(Buffer.from('abc')), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));
+const cli=(...args)=>spawnSync(process.execPath,['src/cli.mjs',...args],{encoding:'utf8'});
+const run=(report)=>cli('verify','--manifest','examples/manifest.json','--report',report,'--revision',revision);
+test('CLI pass and digest fields',()=>{const p=run('examples/passing.json'); assert.equal(p.status,0); const x=JSON.parse(p.stdout); assert.equal(x.verdict,'PASS'); assert.match(x.reportSha256,/^[0-9a-f]{64}$/);});
+test('CLI returns one for policy failure',()=>{const p=run('examples/incomplete.json');assert.equal(p.status,1);assert.equal(JSON.parse(p.stdout).issues[0].code,'MISSING_TEST');});
+test('CLI returns two for missing input',()=>assert.equal(run('examples/no-such-file.json').status,2));
+test('CLI rejects repeated flags',()=>assert.equal(cli('verify','--manifest','a','--manifest','b','--revision',revision).status,2));
+test('CLI rejects malformed JSON and UTF-8',()=>{const d=mkdtempSync(join(tmpdir(),'proofci-'));try {const p=join(d,'report.json');writeFileSync(p,'{');assert.equal(run(p).status,2);writeFileSync(p,Buffer.from([0xff]));assert.equal(run(p).status,2);}finally{rmSync(d,{recursive:true,force:true});}});
+
+test('CLI rejects directories as report inputs',()=>{const d=mkdtempSync(join(tmpdir(),'proofci-'));try{assert.equal(run(d).status,2);}finally{rmSync(d,{recursive:true,force:true});}});
+test('CLI rejects a symbolic link at the input path',()=>{const d=mkdtempSync(join(tmpdir(),'proofci-'));try{const link=join(d,'link');if(process.platform==='win32'){symlinkSync(d,link,'junction');}else{const target=join(d,'report.json');writeFileSync(target,JSON.stringify({version:1,revision,exitCode:0,tests:[]}));symlinkSync(target,link);}const p=run(link);assert.equal(p.status,2,p.stderr);assert.match(p.stderr,/regular, non-symlink/);}finally{rmSync(d,{recursive:true,force:true});}});

@@ -1,0 +1,5 @@
+# Security
+
+This pre-release project has not been independently audited. Treat report data as untrusted and run the Node adapter only on trusted test code. The adapter executes supplied files; it is not a sandbox. Path containment checks do not restrict what test code can import, read, write or execute, and do not guarantee safety against concurrent filesystem changes. The timeout does not guarantee termination of all descendant processes. Input hashes are not signatures, and matching supplied source IDs do not attest to the actual checkout. Use protected workflows and separately reviewed manifests. Always collect reports in a fresh isolated job, require successful collection and verification, and avoid disclosing test IDs or reports that contain private information.
+
+After a public repository is established, use its private vulnerability reporting facility if enabled. Otherwise contact the maintainer privately for disclosure instructions before sharing exploit details. Do not post confidential vulnerability details or secrets in a public issue.

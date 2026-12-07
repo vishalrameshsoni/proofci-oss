@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "revision": "1111111111111111111111111111111111111111",
+  "exitCode": 0,
+  "tests": [
+    { "id": "cart/add-item", "status": "passed", "durationMs": 5 },
+    { "id": "cart/empty-total", "status": "passed" }
+  ]
+}

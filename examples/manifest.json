@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "tests": [
+    { "id": "cart/add-item", "maxDurationMs": 500 },
+    { "id": "cart/remove-item", "maxDurationMs": 500 },
+    { "id": "cart/empty-total" }
+  ]
+}
