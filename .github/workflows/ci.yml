@@ -59,7 +59,21 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Install exact Vitest version for integration tests only
-        run: npm install --prefix test/fixtures/vitest --ignore-scripts --no-audit --no-fund --save-exact vitest@${{ matrix.vitest }}
+        env:
+          VITEST_VERSION: ${{ matrix.vitest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # npm 10 Arborist crashes resolving the optional browser peer graph
+          # for 4.1.12 (npm/cli#9787, Apache KNOX-3518).
+          # This isolated fixture exercises only the Node runner; it does not
+          # install optional browser, DOM, or coverage peers.
+          flags=()
+          if [[ "$VITEST_VERSION" == 4.1.12 ]]; then flags+=(--legacy-peer-deps); fi
+          npm install --prefix test/fixtures/vitest --ignore-scripts --no-audit --no-fund --save-exact "${flags[@]}" "vitest@$VITEST_VERSION"
+          node --input-type=commonjs -e 'const {createRequire}=require("node:module"); const r=createRequire(require("node:path").resolve("test/fixtures/vitest/package.json")); if(r("vitest/package.json").version!==process.env.VITEST_VERSION) process.exit(1); console.log("Vitest:",r("vitest/package.json").version,"Vite:",r("vite/package.json").version); r.resolve("vite");'
+          npm view proofci name version --json || true
+          npm view proofci-oss name version --json || true
       - run: npm run test:vitest-live
       - name: Collect fresh Vitest evidence
         run: node test/fixtures/vitest/node_modules/vitest/vitest.mjs run --config test/fixtures/vitest/config.mjs --reporter=json --outputFile "${{ runner.temp }}/proofci-vitest.json" cart.case.mjs tax.case.mjs
