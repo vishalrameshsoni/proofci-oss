@@ -25,6 +25,15 @@ jobs:
       - run: npm test
       - run: npm run demo
       - run: npm run pack:check
+      - run: npm run test:junit-live
+      - name: Composite action accepts JUnit example
+        uses: ./
+        with:
+          format: junit
+          manifest: examples/junit-manifest.json
+          report: examples/junit.xml
+          revision: '1111111111111111111111111111111111111111'
+          runner-exit-code: '0'
       - name: Composite action accepts complete synthetic report
         uses: ./
         with:
@@ -72,7 +81,9 @@ jobs:
           if [[ "$VITEST_VERSION" == 4.1.12 ]]; then flags+=(--legacy-peer-deps); fi
           npm install --prefix test/fixtures/vitest --ignore-scripts --no-audit --no-fund --save-exact "${flags[@]}" "vitest@$VITEST_VERSION"
           node --input-type=commonjs -e 'const {createRequire}=require("node:module"); const r=createRequire(require("node:path").resolve("test/fixtures/vitest/package.json")); if(r("vitest/package.json").version!==process.env.VITEST_VERSION) process.exit(1); console.log("Vitest:",r("vitest/package.json").version,"Vite:",r("vite/package.json").version); r.resolve("vite");'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:vitest-live
+      - run: node test/junit-live.mjs vitest
       - name: Collect fresh Vitest evidence
         run: node test/fixtures/vitest/node_modules/vitest/vitest.mjs run --config test/fixtures/vitest/config.mjs --reporter=json --outputFile "${{ runner.temp }}/proofci-vitest.json" cart.case.mjs tax.case.mjs
       - name: Test composite action against real Vitest report

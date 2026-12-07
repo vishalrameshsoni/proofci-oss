@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="2" failures="0" errors="0" skipped="0">
+  <testsuite name="cart" tests="2" failures="0" errors="0" skipped="0">
+    <testcase classname="cart" name="add item" time="0.005"/>
+    <testcase classname="cart" name="empty cart" time="0.001"/>
+  </testsuite>
+</testsuites>
