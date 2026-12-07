@@ -15,3 +15,7 @@ The staging logs are private; these historical results are not a substitute for 
 Fresh CI qualification is pending. The repository's own Actions history will provide reproducible evidence for the new commit.
 
 No independent security audit, external user adoption, production readiness, or authenticity attestation is claimed. The example reports are synthetic. See SECURITY.md and README.md for trust boundaries and limitations.
+
+## v0.2 candidate
+
+The existing public preview passed all six hosted environments (44 tests per job, 264 executions) on December 7, 2026. Candidate changes have not yet qualified. The new matrix includes synthetic Vitest adapter regressions, package installation, composite action controls, and real Vitest 4.1.12 and 5.1.2 runs. The integration-only direct dependencies are version-pinned; their transitives are resolved by npm at test time, not a frozen lockfile. No claim of independently audited security or external adoption is made.

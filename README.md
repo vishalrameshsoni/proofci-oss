@@ -82,3 +82,36 @@ ProofCI verifies consistency of supplied evidence, not authenticity. A malicious
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Proposed licence: MIT (see LICENSE). This source bundle is not an npm publication; the package is intentionally private until release review.
 
 Path checks are defensive input checks, not a sandbox or a complete defense against concurrent filesystem mutation. The subprocess timeout does not guarantee termination of all descendant processes. Use an isolated job and trusted test files.
+
+
+## Vitest JSON reports (v0.2 candidate)
+
+For a single Vitest project, use the native JSON reporter and a separately reviewed manifest. Test identity is a JSON array of the root-relative file path, nested suite names and test title, with the implicit file suite removed. Duplicate names in the same hierarchy are unsupported; reports that repeat a file (for example multiple projects) are rejected. Use separate reviewed manifests and report files for each project. Durations are milliseconds. The report's exact input bytes are hashed, not a reserialized representation.
+
+The adapter reconciles reported totals and statuses, rejects unknown formats, and fails closed for unsuccessful reports or a nonzero runner exit. It requires the actual runner exit code supplied by the calling workflow. The revision comes from the caller; Vitest JSON does not independently identify the executed commit. ProofCI cannot establish report freshness, detect a forged report, or reconstruct intermediate retry attempts from final results.
+
+In a fresh disposable checkout, run:
+
+```sh
+revision=$(git rev-parse HEAD)
+report=$(mktemp)
+# Use an unused output path in a trusted directory.
+rm "$report"
+npx --no-install vitest run --reporter=json --outputFile "$report"
+status=$?
+node src/cli.mjs verify-vitest --manifest reviewed-manifest.json --report "$report" --revision "$revision" --root "$PWD" --exit-code "$status"
+```
+
+If the runner crashes, is interrupted or does not produce a report, the job must fail. In a CI shell using errexit, capture the exit code explicitly with a conditional command. Do not use a cached report or regenerate the approved manifest from the same run.
+
+The candidate CI exercises real Vitest 4.1.12 and 5.1.2 fixtures, including intentionally omitted, failed and skipped tests. Compatibility with other versions, multi-project reports, sharding, and retries is not asserted.
+
+## GitHub Actions integration
+
+The root composite action supports normalized JSON and Vitest JSON. Use Node 22 or later and pin the action to a reviewed full commit SHA, not a mutable branch. Collect the report first, then use the action with paths, expected checkout revision and (for Vitest) the root and the actual process exit code. A successful runner step establishes zero exit status; a failed runner step must not be treated as successful. See the repository's CI workflow for a working example. Never let an untrusted PR modify both the reviewed manifest and its enforcement without review.
+
+## Package preview
+
+The package is still marked private to prevent accidental npm publication. \`npm run pack:check\` builds the tarball, checks its contents, installs it in a temporary directory and verifies the installed CLI without network access. The npm package name and registry ownership must be confirmed before publication. No npm registry release is claimed.
+
+JUnit XML support is a separate planned adapter; it is not implemented in this candidate.

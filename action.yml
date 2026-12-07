@@ -1,0 +1,47 @@
+name: ProofCI test manifest gate
+description: Verify normalized or Vitest JSON reports against a reviewed test manifest
+inputs:
+  manifest:
+    description: Path to independently reviewed manifest
+    required: true
+  report:
+    description: Path to fresh test report
+    required: true
+  revision:
+    description: Expected full Git object ID from a trusted checkout
+    required: true
+  format:
+    description: normalized or vitest
+    required: false
+    default: normalized
+  root:
+    description: Absolute root of the Vitest project (required for vitest)
+    required: false
+    default: ''
+  runner-exit-code:
+    description: Actual Vitest runner exit code (required for vitest)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Verify test evidence
+      shell: bash
+      env:
+        PROOFCI_MANIFEST: ${{ inputs.manifest }}
+        PROOFCI_REPORT: ${{ inputs.report }}
+        PROOFCI_REVISION: ${{ inputs.revision }}
+        PROOFCI_FORMAT: ${{ inputs.format }}
+        PROOFCI_ROOT: ${{ inputs.root }}
+        PROOFCI_EXIT: ${{ inputs.runner-exit-code }}
+      run: |
+        set -eu
+        case "$PROOFCI_FORMAT" in
+          normalized)
+            node "$GITHUB_ACTION_PATH/src/cli.mjs" verify --manifest "$PROOFCI_MANIFEST" --report "$PROOFCI_REPORT" --revision "$PROOFCI_REVISION"
+            ;;
+          vitest)
+            node "$GITHUB_ACTION_PATH/src/cli.mjs" verify-vitest --manifest "$PROOFCI_MANIFEST" --report "$PROOFCI_REPORT" --revision "$PROOFCI_REVISION" --root "$PROOFCI_ROOT" --exit-code "$PROOFCI_EXIT"
+            ;;
+          *) echo "Unsupported ProofCI format" >&2; exit 2 ;;
+        esac
